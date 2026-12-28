@@ -1,0 +1,13 @@
+# 依赖
+node_modules/
+
+# 运行期数据：本地 JSON、uploads、images 等 —— 数据由 Turso 保存，不进仓库
+data/
+
+# 日志
+*.log
+logs/
+
+# 环境变量 / 密钥 —— 绝不提交 token 等敏感信息
+.env
+.env.*

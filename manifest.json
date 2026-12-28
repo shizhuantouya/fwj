@@ -1,0 +1,11 @@
+{
+  "name": "反戒信息系统",
+  "short_name": "信息系统",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#17191c",
+  "theme_color": "#22c55e"
+}

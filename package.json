@@ -1,0 +1,17 @@
+{
+  "name": "bbs",
+  "version": "1.0.0",
+  "private": true,
+  "description": "BBS 论坛（Render 免费部署 + Turso 持久化）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node start.js",
+    "start:server": "node server.js"
+  },
+  "engines": {
+    "node": "20.18.0"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.18.0"
+  }
+}
