@@ -114,13 +114,13 @@ if (fs.existsSync('modules.js')) {
     }
 }
 
-// ========== 4. 修复 style.css ==========
-if (fs.existsSync('style.css')) {
-    let c = fs.readFileSync('style.css', 'utf8');
+// ========== 4. 修复 style-v2.css ==========
+if (fs.existsSync('style-v2.css')) {
+    let c = fs.readFileSync('style-v2.css', 'utf8');
     if (!c.includes('.user-title-badge')) {
         c += `\n.user-title-badge { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 11px; font-weight: 700; line-height: 1.4; white-space: nowrap; background: rgba(245, 158, 11, .15); color: #d97706; border: 1px solid rgba(245, 158, 11, .3); margin-left: 6px; }\n`;
-        fs.writeFileSync('style.css', c);
-        console.log('✅ style.css 自动修复完成');
+        fs.writeFileSync('style-v2.css', c);
+        console.log('✅ style-v2.css 自动修复完成');
     }
 }
 
