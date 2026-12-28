@@ -103,16 +103,13 @@ body {
 #noticePage.active,
 #profilePage.active,
 #adminPage.active,
-#membersPage.active,
+#communityPage.active,
 #mapPage.active,
 #mapAdminPage.active,
 #checkinPage.active,
 #verifyPage.active,
-#groupsPage.active,
 #groupDetailPage.active,
 #chatPage.active { display: block; }
-
-#groupsPage { padding-left: 60px; }
 
 .wrap {
   position: relative;
@@ -204,7 +201,7 @@ textarea { resize: vertical; min-height: 90px; }
 .msg.ok { color: var(--primary); }
 
 #homePage, #editorPage, #detailPage, #noticePage, #profilePage, #adminPage,
-#membersPage, #mapPage, #mapAdminPage, #checkinPage, #verifyPage, #groupsPage, #groupDetailPage, #chatPage {
+#communityPage, #mapPage, #mapAdminPage, #checkinPage, #verifyPage, #groupDetailPage, #chatPage {
   background: var(--bg);
   min-height: 100vh;
   transition: background .20s;
@@ -1238,7 +1235,7 @@ textarea { resize: vertical; min-height: 90px; }
 .side-label { max-width: 0; overflow: hidden; white-space: nowrap; transition: max-width .20s; }
 #sideMenu:hover .side-label { max-width: 200px; }
 .side-icon { width: 20px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
-#homePage, #membersPage, #mapPage, #checkinPage, #verifyPage { padding-left: 60px; }
+#homePage, #communityPage, #mapPage, #checkinPage, #verifyPage { padding-left: 60px; }
 body:has(#sideMenu:hover) .brand { margin-left: 120px; }
 
 .member-list { display: flex; flex-direction: column; gap: 12px; }
@@ -1627,10 +1624,10 @@ input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:foc
   body:has(#sideMenu:hover) .brand { margin-left: 0; }
 
   /* 取消左侧留白，改为底部留白，避免内容被底部栏遮挡 */
-  #homePage, #membersPage, #mapPage, #checkinPage, #verifyPage, #groupsPage {
+  #homePage, #communityPage, #mapPage, #checkinPage, #verifyPage {
     padding-left: 0;
   }
-  #homePage .main, #membersPage .main, #checkinPage .main, #verifyPage .main, #groupsPage .main {
+  #homePage .main, #communityPage .main, #checkinPage .main, #verifyPage .main {
     padding-bottom: calc(58px + env(safe-area-inset-bottom, 0px) + 24px);
   }
   /* 地图页整屏高度要减去底部栏，防止搜索框被遮住 */
@@ -1639,3 +1636,30 @@ input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:foc
     min-height: calc(100vh - 60px - 58px - env(safe-area-inset-bottom, 0px));
   }
 }
+
+/* ===== 社区页（成员 + 组织/团体）切换标签 ===== */
+.community-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 16px;
+  padding: 5px;
+  background: var(--hover-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition: background .20s, border-color .20s;
+}
+.community-tab {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  border-radius: 8px;
+  padding: 9px 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-family: inherit;
+  transition: background .20s, color .20s;
+}
+.community-tab:hover { color: var(--text); }
+.community-tab.active { background: var(--primary); color: var(--btn-text); }

@@ -1,4 +1,4 @@
-var checkinTimer = null; var checkinKeyword = ''; var memberKeyword = ''; var currentChatUser = '';
+var checkinTimer = null; var checkinKeyword = ''; var memberKeyword = ''; var currentChatUser = ''; var communityTab = 'members';
 
 function renderCheckin() {
   var list = $('checkinList'); if (!list) return; list.innerHTML = ''; var kw = checkinKeyword.trim().toLowerCase();
@@ -449,7 +449,7 @@ if ($('actionSubmit')) {
 function updateAdminButtons() { var btns = document.querySelectorAll('.admin-only'); for (var i = 0; i < btns.length; i++) { if (isAdmin) btns[i].classList.add('show'); else btns[i].classList.remove('show'); } var mab = $('mapAdminBtn'); if (mab) mab.style.display = 'flex'; }
 
 function updateSideMenu(pageId) {
-  var menu = $('sideMenu'); if (!menu) return; var isMain = (pageId === 'homePage' || pageId === 'membersPage' || pageId === 'mapPage' || pageId === 'checkinPage' || pageId === 'verifyPage' || pageId === 'groupsPage'); menu.style.display = isMain ? 'flex' : 'none'; if (!isMain) return;
+  var menu = $('sideMenu'); if (!menu) return; var isMain = (pageId === 'homePage' || pageId === 'communityPage' || pageId === 'mapPage' || pageId === 'checkinPage' || pageId === 'verifyPage'); menu.style.display = isMain ? 'flex' : 'none'; if (!isMain) return;
   var items = menu.querySelectorAll('.side-item'); for (var i = 0; i < items.length; i++) { var it = items[i]; var isActive = false; if (it.id === 'sideVerifyBtn') isActive = (pageId === 'verifyPage'); else isActive = (it.getAttribute('data-page') === pageId); it.classList.toggle('active', isActive); it.setAttribute('aria-current', isActive ? 'page' : 'false'); }
   if (pageId === 'checkinPage') { if (!checkinTimer) { checkinTimer = setInterval(function () { var cp = $('checkinPage'); if (cp && cp.classList.contains('active')) { updateCheckinCountdowns(); } else { clearInterval(checkinTimer); checkinTimer = null; } }, 1000); } } else { if (checkinTimer) { clearInterval(checkinTimer); checkinTimer = null; } }
 }
@@ -458,8 +458,19 @@ window.addEventListener('resize', function () { if (mapChartInstance && !mapChar
 if ($('sideMenu')) {
   $('sideMenu').onclick = async function (e) {
     var b = e.target.closest ? e.target.closest('.side-item') : null; if (!b) return; if (b.id === 'sideVerifyBtn') { openVerifyModal(); return; } var page = b.getAttribute('data-page');
-    if (page === 'homePage') { showPage('homePage'); applyFilter(); } else if (page === 'checkinPage') { await refreshPosts(); renderCheckin(); showPage('checkinPage'); } else if (page === 'membersPage') { await refreshUsers(); renderMembers(); showPage('membersPage'); } else if (page === 'groupsPage') { showPage('groupsPage'); renderGroups(); } else if (page === 'mapPage') { if ($('mapSearchInput')) { $('mapSearchInput').value = ''; $('mapSearchWrap').classList.remove('has-input'); collapseMapSearch(); $('mapSearchList').innerHTML = ''; } showPage('mapPage'); setTimeout(renderMap, 100); }
+    if (page === 'homePage') { showPage('homePage'); applyFilter(); } else if (page === 'checkinPage') { await refreshPosts(); renderCheckin(); showPage('checkinPage'); } else if (page === 'communityPage') { showPage('communityPage'); switchCommunityTab(communityTab || 'members'); } else if (page === 'mapPage') { if ($('mapSearchInput')) { $('mapSearchInput').value = ''; $('mapSearchWrap').classList.remove('has-input'); collapseMapSearch(); $('mapSearchList').innerHTML = ''; } showPage('mapPage'); setTimeout(renderMap, 100); }
   };
+}
+
+async function switchCommunityTab(tab) {
+  if (tab !== 'groups') tab = 'members';
+  communityTab = tab;
+  var tabs = document.querySelectorAll('.community-tab');
+  for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle('active', tabs[i].getAttribute('data-tab') === tab);
+  var mPanel = $('communityMembersPanel'), gPanel = $('communityGroupsPanel');
+  if (mPanel) mPanel.style.display = (tab === 'members') ? '' : 'none';
+  if (gPanel) gPanel.style.display = (tab === 'groups') ? '' : 'none';
+  if (tab === 'members') { await refreshUsers(); renderMembers(); } else { renderGroups(); }
 }
 
 function renderMembers() {
@@ -470,6 +481,7 @@ function renderMembers() {
 }
 if ($('memberSearchInput')) { $('memberSearchInput').value = memberKeyword; $('memberSearchInput').oninput = debounce(function () { memberKeyword = this.value; renderMembers(); }, 200); }
 if ($('memberRoleFilter')) { $('memberRoleFilter').onchange = function() { renderMembers(); }; }
+if ($('communityTabs')) { $('communityTabs').onclick = function (e) { var b = e.target.closest ? e.target.closest('.community-tab') : null; if (!b) return; switchCommunityTab(b.getAttribute('data-tab')); }; }
 function buildMemberCard(u) {
   var isDel = !!u.deleted;
   var card = el('div', 'member-card'); if (isDel) card.classList.add('deleted');
@@ -483,7 +495,7 @@ function buildMemberCard(u) {
   var info = el('div', 'member-info');
   var nameRow = el('div', 'member-name-row');
   var ne = el('span', 'member-name', isDel ? '账号已注销' : u.username);
-  if (!isDel) ne.onclick = function () { openUserProfile(u.username, 'membersPage'); };
+  if (!isDel) ne.onclick = function () { openUserProfile(u.username, 'communityPage'); };
   nameRow.appendChild(ne);
   var tbm = trustedBadge(u.username); if (tbm) nameRow.appendChild(tbm);
   if (isDel) nameRow.appendChild(el('span', 'admin-tag deleted', '已注销'));
@@ -532,8 +544,8 @@ function renderGroups() {
 }
 
 if ($('newGroupBtn')) { $('newGroupBtn').onclick = function () { $('newGroupName').value = ''; var wrap = $('createGroupEditorWrap'); wrap.innerHTML = ''; createGroupEditorInst = buildSuperEditor({ type: 'markdown', body: '', images: [], view: 'edit' }); wrap.appendChild(createGroupEditorInst.root); showPage('createGroupPage'); }; }
-if ($('createGroupBackBtn')) $('createGroupBackBtn').onclick = function () { showPage('groupsPage'); renderGroups(); };
-if ($('createGroupSubmitBtn')) { $('createGroupSubmitBtn').onclick = async function () { var name = $('newGroupName').value.trim(); if (!name) { setMsg($('createGroupMsg'), '请填写名称'); return; } if (name.length > 10) { setMsg($('createGroupMsg'), '名称不能超过 10 个字'); return; } var descData = createGroupEditorInst ? createGroupEditorInst.getValue() : { type: 'markdown', body: '', images: [] }; this.disabled = true; this.textContent = '提交中...'; try { await api('POST', '/api/groups', { name: name, desc: descData }); showPage('groupsPage'); renderGroups(); } catch (err) { setMsg($('createGroupMsg'), err.message); } this.disabled = false; this.textContent = '提交登记'; }; }
+if ($('createGroupBackBtn')) $('createGroupBackBtn').onclick = function () { showPage('communityPage'); switchCommunityTab('groups'); };
+if ($('createGroupSubmitBtn')) { $('createGroupSubmitBtn').onclick = async function () { var name = $('newGroupName').value.trim(); if (!name) { setMsg($('createGroupMsg'), '请填写名称'); return; } if (name.length > 10) { setMsg($('createGroupMsg'), '名称不能超过 10 个字'); return; } var descData = createGroupEditorInst ? createGroupEditorInst.getValue() : { type: 'markdown', body: '', images: [] }; this.disabled = true; this.textContent = '提交中...'; try { await api('POST', '/api/groups', { name: name, desc: descData }); showPage('communityPage'); switchCommunityTab('groups'); } catch (err) { setMsg($('createGroupMsg'), err.message); } this.disabled = false; this.textContent = '提交登记'; }; }
 
 function openEditGroupDescPage(g) {
   editingGroupId = g.id; $('editDescTitle').textContent = '修改组织简介 - ' + g.name; var wrap = $('editGroupDescEditorWrap'); wrap.innerHTML = ''; var m = g.desc || { type: 'markdown', body: '', images: [] }; if (typeof m === 'string') m = { type: 'markdown', body: m, images: [] }; editDescEditorInst = buildSuperEditor({ type: m.type, body: m.body || '', images: m.images || [], view: 'edit' }); wrap.appendChild(editDescEditorInst.root); showPage('editGroupDescPage');
@@ -610,7 +622,7 @@ function openGroupDetail(id) {
         if (dissolveTimer) { clearTimeout(dissolveTimer); dissolveTimer = null; }
         dissolveBtn.disabled = true; dissolveBtn.textContent = '注销中...';
         api('DELETE', '/api/groups/' + g.id).then(function () {
-          showPage('groupsPage'); renderGroups();
+          showPage('communityPage'); switchCommunityTab('groups');
         }).catch(function (err) {
           showAlert({ title: '注销失败', message: err.message, type: 'warn' });
           dissolveConfirm = false;
@@ -628,7 +640,7 @@ function openGroupDetail(id) {
   }).catch(function(err) { content.innerHTML = '<div class="empty-post">加载失败：' + err.message + '</div>'; });
 }
 
-if ($('groupDetailBackBtn')) $('groupDetailBackBtn').onclick = function () { showPage('groupsPage'); renderGroups(); };
+if ($('groupDetailBackBtn')) $('groupDetailBackBtn').onclick = function () { showPage('communityPage'); switchCommunityTab('groups'); };
 
 function openChat(username) {
   currentChatUser = username;
@@ -698,7 +710,7 @@ function openChat(username) {
   }).catch(function(err) { $('chatContent').innerHTML = '加载失败'; });
 }
 
-if ($('chatBackBtn')) $('chatBackBtn').onclick = function () { showPage('membersPage'); renderMembers(); };
+if ($('chatBackBtn')) $('chatBackBtn').onclick = function () { showPage('communityPage'); switchCommunityTab('members'); };
 if ($('chatSendBtn')) { $('chatSendBtn').onclick = async function() { var text = $('chatInput').value.trim(); if (!text) return; $('chatInput').value = ''; try { await api('POST', '/api/messages/' + encodeURIComponent(currentChatUser), { type: 'text', content: text }); openChat(currentChatUser); } catch(err) { showAlert({ title: '发送失败', message: err.message, type: 'warn' }); } }; }
 if ($('chatInput')) { $('chatInput').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); var btn = $('chatSendBtn'); if (btn) btn.click(); } }); }
 if ($('chatImgBtn')) {

@@ -31,17 +31,13 @@
     <span class="side-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span>
     <span class="side-label">打卡器</span>
   </button>
-  <button class="side-item" data-page="membersPage" type="button">
+  <button class="side-item" data-page="communityPage" type="button">
     <span class="side-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5"/><path d="M16 5.5a3.5 3.5 0 0 1 0 6.5"/><path d="M18 13.7c2.1.8 3.5 2.8 3.5 5.3"/></svg></span>
-    <span class="side-label">成员</span>
+    <span class="side-label">社区</span>
   </button>
   <button class="side-item" data-page="mapPage" type="button">
     <span class="side-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3 3 5.5v15L9 18l6 3 6-2.5v-15L15 6Z"/><path d="M9 3v15"/><path d="M15 6v15"/></svg></span>
     <span class="side-label">地图</span>
-  </button>
-  <button class="side-item" data-page="groupsPage" type="button">
-    <span class="side-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0-3-3.87"/></svg></span>
-    <span class="side-label">组织/团体</span>
   </button>
   <button class="side-item" id="sideVerifyBtn" type="button">
     <span class="side-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
@@ -129,9 +125,9 @@
   </div>
 </div>
 
-<div id="groupsPage" class="page">
+<div id="communityPage" class="page">
   <div class="topbar">
-    <div class="brand">组织/团体</div>
+    <div class="brand">社区</div>
     <div class="right">
       <button class="user-chip" type="button" data-action="myProfile" title="我的主页">
         <span class="user-avatar-mini"></span>
@@ -147,13 +143,32 @@
   </div>
   <div class="main" style="justify-content: flex-start;">
     <div>
-      <div class="checkin-page-head">
-        <h2>组织/团体</h2>
-        <div class="checkin-head-actions">
-          <button class="new-post-btn" id="newGroupBtn" type="button">＋ 登记组织/团体</button>
-        </div>
+      <div class="community-tabs" id="communityTabs">
+        <button class="community-tab active" type="button" data-tab="members">成员</button>
+        <button class="community-tab" type="button" data-tab="groups">组织/团体</button>
       </div>
-      <div class="post-list" id="groupList"></div>
+      <div id="communityMembersPanel">
+        <div class="member-filter-bar">
+          <div class="search-wrap member-search-wrap"><input id="memberSearchInput" type="text" placeholder="搜索成员名称..." autocomplete="off"></div>
+          <select id="memberRoleFilter" class="member-role-select">
+            <option value="all">全部成员</option>
+            <option value="admin">仅管理员</option>
+            <option value="verified">仅认证成员</option>
+            <option value="亲历者">亲历者</option>
+            <option value="线下志愿者">线下志愿者</option>
+          </select>
+        </div>
+        <div id="membersContent"></div>
+      </div>
+      <div id="communityGroupsPanel" style="display:none;">
+        <div class="checkin-page-head">
+          <h2>组织/团体</h2>
+          <div class="checkin-head-actions">
+            <button class="new-post-btn" id="newGroupBtn" type="button">＋ 登记组织/团体</button>
+          </div>
+        </div>
+        <div class="post-list" id="groupList"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -334,34 +349,7 @@
   </div>
 </div>
 
-<div id="membersPage" class="page">
-  <div class="topbar">
-    <div class="brand">成员</div>
-    <div class="right">
-      <button class="user-chip" type="button" data-action="myProfile" title="我的主页">
-        <span class="user-avatar-mini"></span>
-        <span class="user-name"></span>
-      </button>
-      <button class="work-btn admin-only" type="button" data-action="admin" title="工作台">⚙</button>
-      <button class="theme-toggle" type="button" data-action="theme">☾</button>
-      <button class="notice-btn" type="button" data-action="notice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6Z"/><path d="M10.5 20a1.8 1.8 0 0 0 3 0"/></svg><span class="notice-badge"></span></button>
-      <button class="logout" type="button" data-action="logout">退出</button>
-    </div>
-  </div>
-  <div class="main">
-    <div class="member-filter-bar">
-      <div class="search-wrap member-search-wrap"><input id="memberSearchInput" type="text" placeholder="搜索成员名称..." autocomplete="off"></div>
-      <select id="memberRoleFilter" class="member-role-select">
-        <option value="all">全部成员</option>
-        <option value="admin">仅管理员</option>
-        <option value="verified">仅认证成员</option>
-        <option value="亲历者">亲历者</option>
-        <option value="线下志愿者">线下志愿者</option>
-      </select>
-    </div>
-    <div id="membersContent"></div>
-  </div>
-</div>
+
 
 <div id="mapPage" class="page">
   <div class="topbar">

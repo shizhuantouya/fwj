@@ -462,7 +462,7 @@ const server = http.createServer(async (req, res) => {
       const ext = path.extname(filePath);
       const contentType = ext === '.css' ? 'text/css; charset=utf-8' : 'text/javascript; charset=utf-8';
       const content = fs.readFileSync(filePath);
-      res.writeHead(200, { 'Content-Type': contentType });
+      res.writeHead(200, { 'Content-Type': contentType, 'Cache-Control': 'no-store' });
       res.end(content);
     } catch (e) { res.writeHead(404); res.end(); }
     return;
@@ -481,7 +481,7 @@ const server = http.createServer(async (req, res) => {
     return;
   }
   if (/\.[a-zA-Z0-9]+$/.test(p)) { res.writeHead(404); res.end('Not Found'); return; }
-  try { const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'); res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); res.end(html); } catch (e) { res.writeHead(404); res.end('index.html missing'); }
+  try { const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'); res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(html); } catch (e) { res.writeHead(404); res.end('index.html missing'); }
 });
 
 async function handleAPI(req, res, m, p, u) {

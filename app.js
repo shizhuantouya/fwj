@@ -121,11 +121,10 @@ function pagePath(id) {
     case 'loginPage': return '/login';
     case 'registerPage': return '/register';
     case 'homePage': return '/main';
-    case 'groupsPage': return '/groups';
+    case 'communityPage': return '/community';
     case 'createGroupPage': return '/groups/new';
     case 'checkinPage': return '/checkin';
     case 'editorPage': return '/new';
-    case 'membersPage': return '/members';
     case 'mapPage': return '/orgs';
     case 'mapAdminPage': return '/orgs/admin';
     case 'noticePage': return '/notifications';
@@ -153,11 +152,12 @@ function resolveRoute(path) {
   if (path === '/login') return { page: 'loginPage' };
   if (path === '/register') return { page: 'registerPage' };
   if (path === '/main') return { page: 'homePage' };
-  if (path === '/groups') return { page: 'groupsPage' };
+  if (path === '/community') return { page: 'communityPage' };
+  if (path === '/groups') return { page: 'communityPage', tab: 'groups' };
   if (path === '/groups/new') return { page: 'createGroupPage' };
   if (path === '/checkin') return { page: 'checkinPage' };
   if (path === '/new') return { page: 'editorPage' };
-  if (path === '/members') return { page: 'membersPage' };
+  if (path === '/members') return { page: 'communityPage', tab: 'members' };
   if (path === '/orgs') return { page: 'mapPage' };
   if (path === '/orgs/admin') return { page: 'mapAdminPage' };
   if (path === '/notifications') return { page: 'noticePage' };
@@ -172,14 +172,13 @@ function resolveRoute(path) {
   if ((m = path.match(/^\/profile\/([^/]+)$/))) return { page: 'profilePage', param: decodeURIComponent(m[1]) };
   return null;
 }
-function loadPage(pageId, param) {
+function loadPage(pageId, param, tab) {
   routingSuppressPush = true;
   try {
     switch (pageId) {
       case 'homePage': showPage('homePage'); applyFilter(); break;
       case 'checkinPage': if (typeof renderCheckin === 'function') renderCheckin(); showPage('checkinPage'); break;
-      case 'membersPage': if (typeof renderMembers === 'function') renderMembers(); showPage('membersPage'); break;
-      case 'groupsPage': showPage('groupsPage'); if (typeof renderGroups === 'function') renderGroups(); break;
+      case 'communityPage': showPage('communityPage'); if (typeof switchCommunityTab === 'function') switchCommunityTab(tab || 'members'); break;
       case 'mapPage': showPage('mapPage'); if (typeof renderMap === 'function') setTimeout(renderMap, 100); break;
       case 'noticePage': renderNotices(); showPage('noticePage'); break;
       case 'adminPage': if (typeof renderAdmin === 'function') renderAdmin(); showPage('adminPage'); break;
@@ -194,7 +193,7 @@ function loadPage(pageId, param) {
       case 'institutionDetailPage': if (typeof openInstitutionDetail === 'function' && param) openInstitutionDetail(param); break;
       case 'groupDetailPage': if (typeof openGroupDetail === 'function' && param) openGroupDetail(param); break;
       case 'chatPage': if (typeof openChat === 'function' && param) openChat(param); break;
-      case 'editGroupDescPage': if (typeof openEditGroupDescPage === 'function' && param) { api('GET', '/api/groups/' + param).then(function (g) { openEditGroupDescPage(g); }).catch(function () { showPage('groupsPage'); if (typeof renderGroups === 'function') renderGroups(); }); } break;
+      case 'editGroupDescPage': if (typeof openEditGroupDescPage === 'function' && param) { api('GET', '/api/groups/' + param).then(function (g) { openEditGroupDescPage(g); }).catch(function () { showPage('communityPage'); if (typeof switchCommunityTab === 'function') switchCommunityTab('groups'); }); } break;
       default: showPage('homePage'); applyFilter();
     }
   } finally {
@@ -204,7 +203,7 @@ function loadPage(pageId, param) {
 function navigateToPath(path) {
   var r = resolveRoute(path);
   if (!r) { try { history.replaceState(null, '', '/main'); } catch (e) {} loadPage('homePage'); return; }
-  loadPage(r.page, r.param);
+  loadPage(r.page, r.param, r.tab);
 }
 window.addEventListener('popstate', function () { navigateToPath(location.pathname); });
 function setMsg(elm, text, ok) { elm.textContent = text; elm.className = 'msg' + (ok ? ' ok' : ''); }
