@@ -906,7 +906,7 @@ stats.appendChild(makeStat('权限', roleText(username)));
 card.appendChild(stats);
   if (isSelf && username !== GUEST_NAME) { var me = allUsers.find(function (x) { return x.username === username; }); if (me && me.ban) { var b = el('div', 'profile-hint'); b.textContent = '⚠ 你正处于禁言状态，至 ' + fullTime(me.ban.until) + '（剩余 ' + remainText(me.ban.until) + '）'; b.style.color = 'var(--danger)'; b.style.fontWeight = '600'; card.appendChild(b); } }
   if (isEditable) {
-    var aw = el('div', 'profile-actions'); var ep = el('button', 'btn-edit-bio', '修改密码'); ep.type = 'button'; ep.onclick = openPasswordModal; aw.appendChild(ep); var eu = el('button', 'btn-edit-bio', '修改用户名'); eu.type = 'button'; eu.onclick = openUsernameModal; aw.appendChild(eu); var ev = el('button', 'btn-edit-bio', '身份认证'); ev.type = 'button'; ev.onclick = function () { openVerifyModal(); }; aw.appendChild(ev); var ed = el('button', 'btn-edit-bio danger', '注销账号'); ed.type = 'button'; ed.onclick = openDeleteAccountModal; aw.appendChild(ed); card.appendChild(aw);
+    var aw = el('div', 'profile-actions'); var ep = el('button', 'btn-edit-bio', '修改密码'); ep.type = 'button'; ep.onclick = openPasswordModal; aw.appendChild(ep); var eu = el('button', 'btn-edit-bio', '修改用户名'); eu.type = 'button'; eu.onclick = openUsernameModal; aw.appendChild(eu); var ev = el('button', 'btn-edit-bio', '身份认证'); ev.type = 'button'; ev.onclick = function () { openVerifyModal(); }; aw.appendChild(ev); card.appendChild(aw);
   } else if (username === GUEST_NAME) { card.appendChild(el('div', 'profile-hint', '游客共享主页')); } else if (username === '系统') { card.appendChild(el('div', 'profile-hint', '系统账号')); } else { card.appendChild(el('div', 'profile-hint', '你正在查看 ' + username + ' 的主页')); if (!isDeletedUser(username)) { var dmAw = el('div', 'profile-actions'); var dmBtn = el('button', 'btn-edit-bio', '发私信'); dmBtn.type = 'button'; dmBtn.onclick = function () { if (typeof openChat === 'function') openChat(username); }; dmAw.appendChild(dmBtn); card.appendChild(dmAw); } }
   pageWrap.appendChild(card);
   var userPosts = allPosts.filter(function (p) { return p.author === username; }); var postsList = el('div', 'profile-posts-list'); var postsCard = el('div', 'profile-posts-card'); var postsWrap = el('div', 'profile-posts');
@@ -918,6 +918,12 @@ card.appendChild(stats);
     userPosts.forEach(function (p) { var item = el('div', 'profile-post-item'); item.setAttribute('data-title', p.title); item.appendChild(el('div', 'profile-post-title', p.title)); var meta = el('div', 'profile-post-meta'); var badge = el('span', 'tag-badge', p.tag); badge.setAttribute('data-tag', p.tag); meta.appendChild(badge); meta.appendChild(el('span', null, timeText(p.time))); item.appendChild(meta); item.onclick = function () { openDetail(p.id, 'profilePage'); }; postsList.appendChild(item); }); postsWrap.appendChild(postsList);
   }
   postsCard.appendChild(postsWrap); pageWrap.appendChild(postsCard); content.appendChild(pageWrap);
+  if (isEditable) {
+    var asec = el('div', 'profile-account-section');
+    var lob = el('button', 'btn-edit-bio', '退出账号'); lob.type = 'button'; lob.setAttribute('data-action', 'logout'); asec.appendChild(lob);
+    var dac = el('button', 'btn-edit-bio danger', '注销账号'); dac.type = 'button'; dac.onclick = openDeleteAccountModal; asec.appendChild(dac);
+    content.appendChild(asec);
+  }
 }
 function makeStat(label, value) { var b = el('div', 'profile-stat'); b.appendChild(el('div', 'profile-stat-label', label)); b.appendChild(el('div', 'profile-stat-value', value)); return b; }
 
